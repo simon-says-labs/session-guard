@@ -19,6 +19,8 @@ let bundle = {}; // {} = English (source strings), german = German UI
 const items = [];
 const commands = {};
 const calls = [];
+const config = {}; // sessionGuard.* settings as the user sets them
+const configListeners = [];
 const fakeVscode = {
   StatusBarAlignment: { Left: 1, Right: 2 },
   ThemeColor: class { constructor(id) { this.id = id; } },
@@ -37,6 +39,10 @@ const fakeVscode = {
       items.push(item);
       return item;
     },
+  },
+  workspace: {
+    getConfiguration: () => ({ get: (k) => config[k] }),
+    onDidChangeConfiguration: (fn) => { configListeners.push(fn); return { dispose() {} }; },
   },
   commands: {
     registerCommand(name, fn) { commands[name] = fn; return { dispose() {} }; },
@@ -101,4 +107,18 @@ test("click falls back to the documented URI when the internal command is missin
   await commands["sessionGuard.open"]("abc-123");
   fakeVscode.commands.executeCommand = real;
   assert.deepEqual(calls.at(-1), ["external", "vscode://anthropic.claude-code/open?session=abc-123"]);
+});
+
+test("activate writes the sound choice for the hook; a settings change rewrites it", async (t) => {
+  const context = { subscriptions: [] };
+  t.after(() => context.subscriptions.forEach((d) => d.dispose && d.dispose()));
+  config["sound.done"] = "Glass";
+  extension.activate(context);
+  const read = () => JSON.parse(fs.readFileSync(path.join(state, "settings.json"), "utf8")).sounds;
+  assert.deepEqual(read(), { question: "Funk", approval: "off", done: "Glass" });
+  config["sound.question"] = "off";
+  configListeners.forEach((fn) => fn({ affectsConfiguration: (k) => k === "sessionGuard" }));
+  assert.deepEqual(read(), { question: "off", approval: "off", done: "Glass" });
+  delete config["sound.done"];
+  delete config["sound.question"];
 });

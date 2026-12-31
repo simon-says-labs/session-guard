@@ -12,8 +12,9 @@ For every session it writes <state>/sessions/<session_id>.json, which the VS Cod
 extension in vscode/ turns into a status bar entry. The extension decides from the
 session transcript whether the session is still waiting.
 
-A sound is played only when you are asked a question. Approvals and finished turns
-show up silently in the status bar. A finished turn is not reported at all when it
+Sounds: by default only a question plays a sound (Funk on macOS); approvals and finished turns
+show up silently. The VS Code extension lets you pick a sound (or "off") for each of the three
+and writes the choice to <state>/settings.json, which this hook reads on every event. A finished turn is not reported at all when it
 was started by a schedule (turnOrigin "scheduled") or when background tasks of the
 session are still running.
 
@@ -23,7 +24,7 @@ Works with Python 3.9+, standard library only.
 Environment:
     SESSION_GUARD_STATE   state directory (default: %LOCALAPPDATA%\\session-guard on Windows,
                           ~/.local/state/session-guard elsewhere)
-    SESSION_GUARD_SOUND   "off" disables the sound
+    SESSION_GUARD_SOUND   "off" disables every sound, whatever settings.json says
 
 Copyright (c) 2026 Simon Eckmiller. MIT License.
 """
@@ -35,11 +36,11 @@ import subprocess
 import sys
 import time
 
-# event type -> (reason shown in the status bar, sound)
+# event type -> (reason shown in the status bar, sound slot in settings.json)
 EVENTS = {
-    "Stop": ("done", None),
+    "Stop": ("done", "done"),
     "AskUserQuestion": ("question", "question"),
-    "permission_prompt": ("approval", None),
+    "permission_prompt": ("approval", "approval"),
     "elicitation_dialog": ("question", "question"),
     "elicitation_url_dialog": ("question", "question"),
     "agent_needs_input": ("question", "question"),
@@ -60,6 +61,39 @@ SOUNDS = {
     "darwin": ["afplay", "/System/Library/Sounds/Funk.aiff"],
     "linux": ["paplay", "/usr/share/sounds/freedesktop/stereo/message.oga"],
 }
+# macOS system sounds the extension offers (/System/Library/Sounds/<name>.aiff)
+SOUND_NAMES = ["Basso", "Blow", "Bottle", "Frog", "Funk", "Glass", "Hero", "Morse", "Ping", "Pop", "Purr",
+               "Sosumi", "Submarine", "Tink"]
+DEFAULT_SOUNDS = {"question": "Funk", "approval": "off", "done": "off"}
+
+
+def sound_settings(data):
+    """The sound per slot from settings.json; unknown names and missing slots keep the defaults."""
+    sounds = dict(DEFAULT_SOUNDS)
+    chosen = (data or {}).get("sounds") if isinstance(data, dict) else None
+    if isinstance(chosen, dict):
+        for slot in sounds:
+            value = chosen.get(slot)
+            if value == "off" or value in SOUND_NAMES:
+                sounds[slot] = value
+    return sounds
+
+
+def load_sound_settings():
+    try:
+        with open(os.path.join(state_dir(), "settings.json"), encoding="utf-8") as f:
+            return sound_settings(json.load(f))
+    except (OSError, ValueError):
+        return dict(DEFAULT_SOUNDS)
+
+
+def sound_command(name, platform):
+    """The command that plays sound `name`, or None for "off". Linux has one sound for everything."""
+    if name == "off" or name not in SOUND_NAMES:
+        return None
+    if platform == "darwin":
+        return ["afplay", "/System/Library/Sounds/%s.aiff" % name]
+    return SOUNDS.get(platform)
 
 
 def default_state_dir(platform, env, home):
@@ -196,17 +230,27 @@ def recently_sounded(session_id):
     return False
 
 
-def play_sound():
+def play_sound(slot):
+    """Plays the sound chosen for `slot` (question, approval, done). True if one was started."""
     if os.environ.get("SESSION_GUARD_SOUND", "").lower() == "off":
-        return
+        return False
+    name = load_sound_settings().get(slot, "off")
+    if name == "off":
+        return False
     if sound_backend(sys.platform) == "winsound":
         import winsound  # standard library on Windows only
         winsound.MessageBeep(winsound.MB_ICONQUESTION)
-        return
-    command = SOUNDS.get(sys.platform)
+        return True
+    command = sound_command(name, sys.platform)
     if not command or not shutil.which(command[0]) or not os.path.exists(command[1]):
-        return
+        return False
     subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return True
+
+
+def would_sound(slot):
+    """Whether this slot has a sound at all (tests run with SESSION_GUARD_SOUND=off, so they look here)."""
+    return bool(slot) and load_sound_settings().get(slot, "off") != "off"
 
 
 def log(kind, line, sound):
@@ -244,17 +288,21 @@ def main():
             log(kind, "%s · background tasks running (%s)" % (title, ", ".join(sorted(open_tasks))), False)
         else:
             write_status(event, reason, title, text)
-            log(kind, "%s · %s · %s" % (title, reason, text), False)
+            due = would_sound(sound) and not recently_sounded(event.get("session_id"))
+            if due:
+                play_sound(sound)
+            log(kind, "%s · %s · %s" % (title, reason, text), due)
         return
 
     if duplicate_approval(event, kind):
         return
     write_status(event, reason, title, text)
-    if recently_sounded(event.get("session_id")):
+    if would_sound(sound) and recently_sounded(event.get("session_id")):
         return
-    if sound:
-        play_sound()
-    log(kind, "%s · %s · %s" % (title, reason, text), bool(sound))
+    due = would_sound(sound)
+    if due:
+        play_sound(sound)
+    log(kind, "%s · %s · %s" % (title, reason, text), due)
 
 
 if __name__ == "__main__":

@@ -38,8 +38,8 @@ Frage gestellt wird.
 - **Klick zum Wechseln:** lädt die Sitzung in die Claude-Code-Seitenleiste und entfernt den Eintrag. Kein zweiter
   Chat-Tab.
 - **Beim Darüberfahren** siehst du, wie lange die Sitzung schon wartet, und die Frage oder die letzte Zeile.
-- **Ton nur bei Fragen** (AskUserQuestion, MCP-Eingabedialoge, Hintergrundsitzungen, die auf eine Eingabe warten).
-  Freigaben und fertige Antworten bleiben still.
+- **Töne nach deiner Wahl:** Ab Werk klingt nur eine Frage (Funk); Freigaben und fertige Antworten bleiben still.
+  In den Einstellungen wählst du je Fall einen Ton oder „kein Ton“ — siehe [Töne](#töne).
 - **Keine Fehlalarme** bei Antworten, die nicht wirklich fertig sind:
   - Claude macht von selbst weiter (zum Beispiel nach einem Stop-Hook): der Eintrag verschwindet.
   - Hintergrundaufgaben der Sitzung laufen noch: es erscheint nichts, bis sie fertig sind.
@@ -100,11 +100,27 @@ Danach das VS-Code-Fenster neu laden (**Developer: Reload Window**). Das startet
 diesem Fenster neu: Claude Code lädt ein neu installiertes oder aktualisiertes Plugin erst beim Start einer Sitzung;
 laufende Sitzungen behalten bis dahin die alten Hooks (oder keine).
 
+### Töne
+
+Einstellungen → „Simon Says: Session Guard“ (oder Befehl **Session Guard: Töne testen** zum Vorhören):
+
+| Einstellung | Wann | Ab Werk |
+|---|---|---|
+| `sessionGuard.sound.question` | 🔴 Claude stellt dir eine Frage (Fragedialog, Eingabe) | Funk |
+| `sessionGuard.sound.approval` | 🔴 Claude wartet auf deine Freigabe für ein Werkzeug | kein Ton |
+| `sessionGuard.sound.done` | 🟡 Claude hat eine von dir gestartete Antwort fertig | kein Ton |
+
+Zur Wahl stehen die macOS-Systemtöne (Basso, Blow, Bottle, Frog, Funk, Glass, Hero, Morse, Ping, Pop, Purr, Sosumi,
+Submarine, Tink) oder „kein Ton“. Die Erweiterung schreibt die Wahl nach `~/.local/state/session-guard/settings.json`,
+der Hook liest sie bei jedem Ereignis — eine Änderung gilt sofort, ohne Neustart. Je Sitzung kommt höchstens alle
+20 Sekunden ein Ton. Geplante Läufe und Antworten mit laufenden Hintergrundaufgaben bleiben immer still.
+Auf Windows und Linux spielt jeder eingeschaltete Fall den Standardton des Systems.
+
 ### Einstellungen
 
 | Umgebungsvariable | Wirkung |
 |---|---|
-| `SESSION_GUARD_SOUND=off` | Gar kein Ton |
+| `SESSION_GUARD_SOUND=off` | Gar kein Ton, egal was eingestellt ist |
 | `SESSION_GUARD_STATE=/pfad` | Anderer Zustandsordner (für Claude Code **und** VS Code setzen) |
 
 Jedes Ereignis steht mit `sound=yes|no` in `~/.local/state/session-guard/session-guard.log` (Windows:
@@ -180,8 +196,8 @@ question.
 - **Click to switch**: loads that session into the Claude Code side bar and dismisses the
   entry. No second chat tab.
 - **Hover** shows how long the session has been waiting and the question or last line.
-- **Sound only for questions** (AskUserQuestion, MCP input dialogs, background sessions
-  waiting for input). Approvals and finished turns stay silent.
+- **Sounds as you like them:** out of the box only a question plays a sound (Funk); approvals and finished
+  turns stay silent. In the settings you pick a sound or "no sound" for each case — see [Sounds](#sounds).
 - **No false alarms** from turns that are not really finished:
   - Claude continues on its own (for example after a Stop hook): the entry disappears.
   - Background tasks of the session are still running: nothing is shown until they finish.
@@ -243,11 +259,27 @@ Reload the VS Code window afterwards (**Developer: Reload Window**). This also r
 sessions in that window: Claude Code loads a newly installed or updated plugin only when a session
 starts, so running sessions keep the old hooks (or none) until then.
 
+### Sounds
+
+Settings → "Simon Says: Session Guard" (or the command **Session Guard: Test sounds** to listen first):
+
+| Setting | When | Default |
+|---|---|---|
+| `sessionGuard.sound.question` | 🔴 Claude asks you a question (question dialog, input request) | Funk |
+| `sessionGuard.sound.approval` | 🔴 Claude waits for your permission to run a tool | no sound |
+| `sessionGuard.sound.done` | 🟡 Claude finished a turn you started | no sound |
+
+You can pick any macOS system sound (Basso, Blow, Bottle, Frog, Funk, Glass, Hero, Morse, Ping, Pop, Purr, Sosumi,
+Submarine, Tink) or "no sound". The extension writes your choice to `~/.local/state/session-guard/settings.json` and the
+hook reads it on every event, so a change applies at once. At most one sound per session every 20 seconds. Scheduled
+runs and turns with running background tasks always stay silent. On Windows and Linux every case that is switched on
+plays the system's standard sound.
+
 ### Configuration
 
 | Environment variable | Effect |
 |---|---|
-| `SESSION_GUARD_SOUND=off` | No sound at all |
+| `SESSION_GUARD_SOUND=off` | No sound at all, whatever the settings say |
 | `SESSION_GUARD_STATE=/path` | Different state directory (set it for Claude Code **and** VS Code) |
 
 Every event is logged with `sound=yes|no` in `~/.local/state/session-guard/session-guard.log`

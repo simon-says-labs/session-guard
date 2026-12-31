@@ -160,3 +160,11 @@ test("state folder: %LOCALAPPDATA% on Windows, ~/.local/state elsewhere", () => 
   assert.equal(stateRoot("darwin", { LOCALAPPDATA: "x" }, "/home/me"), path.join("/home/me", ".local", "state", "session-guard"));
   assert.equal(stateRoot("linux", { SESSION_GUARD_STATE: "/custom" }, "/home/me"), "/custom");
 });
+
+test("soundSettings: the three slots with defaults, unknown names fall back", () => {
+  const { soundSettings, SOUND_NAMES } = require("../../vscode/logic");
+  assert.ok(SOUND_NAMES.includes("Glass") && SOUND_NAMES.includes("Funk"));
+  assert.deepEqual(soundSettings(() => undefined), { question: "Funk", approval: "off", done: "off" });
+  const cfg = { "sound.question": "off", "sound.approval": "Ping", "sound.done": "Nope" };
+  assert.deepEqual(soundSettings((k) => cfg[k]), { question: "off", approval: "Ping", done: "off" });
+});

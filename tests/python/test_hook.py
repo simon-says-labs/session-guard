@@ -168,6 +168,34 @@ class HookTest(unittest.TestCase):
         self.run_hook({"hook_event_name": "Notification", "notification_type": "elicitation_dialog", "session_id": "d"})
         self.assertEqual(self.sounded(), ["AskUserQuestion", "elicitation_dialog"])
 
+    # --- sound settings written by the VS Code extension (<state>/settings.json) ------
+
+    def write_settings(self, sounds):
+        with open(os.path.join(self.state, "settings.json"), "w", encoding="utf-8") as f:
+            json.dump({"sounds": sounds}, f)
+
+    def test_settings_yellow_sound_and_red_off(self):
+        self.write_settings({"question": "off", "approval": "Ping", "done": "Glass"})
+        t = self.transcript([{"type": "user", "turnOrigin": "human"}])
+        self.run_hook({"hook_event_name": "Stop", "session_id": "a", "transcript_path": t, "last_assistant_message": "done"})
+        self.run_hook({"hook_event_name": "Notification", "notification_type": "permission_prompt", "session_id": "b"})
+        self.run_hook({"hook_event_name": "PreToolUse", "tool_name": "AskUserQuestion", "session_id": "c",
+                       "tool_input": {"questions": [{"question": "A or B?"}]}})
+        self.assertEqual(self.sounded(), ["Stop", "permission_prompt"])
+
+    def test_no_sound_for_scheduled_or_working_stop_even_if_done_has_a_sound(self):
+        self.write_settings({"done": "Glass"})
+        t = self.transcript([{"type": "user", "turnOrigin": "scheduled"}])
+        self.run_hook({"hook_event_name": "Stop", "session_id": "s", "transcript_path": t})
+        self.assertEqual(self.sounded(), [])
+
+    def test_broken_settings_file_keeps_the_defaults(self):
+        with open(os.path.join(self.state, "settings.json"), "w", encoding="utf-8") as f:
+            f.write("{broken")
+        self.run_hook({"hook_event_name": "PreToolUse", "tool_name": "AskUserQuestion", "session_id": "c",
+                       "tool_input": {"questions": [{"question": "?"}]}})
+        self.assertEqual(self.sounded(), ["AskUserQuestion"])
+
 
 class StateDirTest(unittest.TestCase):
     """The state directory: %LOCALAPPDATA% on Windows, ~/.local/state elsewhere."""
@@ -194,6 +222,15 @@ class StateDirTest(unittest.TestCase):
         for platform in ("darwin", "linux"):
             self.assertEqual(hook.default_state_dir(platform, {"LOCALAPPDATA": "x"}, "/home/me"),
                              os.path.join("/home/me", ".local", "state", "session-guard"))
+
+    def test_sound_settings_and_command(self):
+        hook = self.load()
+        self.assertEqual(hook.sound_settings(None), {"question": "Funk", "approval": "off", "done": "off"})
+        self.assertEqual(hook.sound_settings({"sounds": {"done": "Glass", "question": "Nope", "approval": "off"}}),
+                         {"question": "Funk", "approval": "off", "done": "Glass"})
+        self.assertEqual(hook.sound_command("Glass", "darwin"), ["afplay", "/System/Library/Sounds/Glass.aiff"])
+        self.assertEqual(hook.sound_command("Glass", "linux")[0], "paplay")
+        self.assertIsNone(hook.sound_command("off", "darwin"))
 
     def test_sound_command_per_platform(self):
         hook = self.load()

@@ -128,4 +128,19 @@ function stateRoot(platform, env, home) {
   return path.join(home, ".local", "state", "session-guard");
 }
 
-module.exports = { stateRoot, waitingSessions, stillWaiting, markSeen, label, waitTime, format, MAX_AGE_HOURS, DONE_MAX_AGE_MINUTES };
+// Sounds the hook can play (macOS system sounds, /System/Library/Sounds/<name>.aiff); "off" = silent.
+const SOUND_NAMES = ["Basso", "Blow", "Bottle", "Frog", "Funk", "Glass", "Hero", "Morse", "Ping", "Pop", "Purr", "Sosumi",
+  "Submarine", "Tink"];
+const DEFAULT_SOUNDS = { question: "Funk", approval: "off", done: "off" };
+
+/** The sound per slot from the extension settings (get = key => value), as the hook reads it from settings.json. */
+function soundSettings(get) {
+  const out = { ...DEFAULT_SOUNDS };
+  for (const slot of Object.keys(out)) {
+    const v = get(`sound.${slot}`);
+    if (v === "off" || SOUND_NAMES.includes(v)) out[slot] = v;
+  }
+  return out;
+}
+
+module.exports = { SOUND_NAMES, soundSettings, stateRoot, waitingSessions, stillWaiting, markSeen, label, waitTime, format, MAX_AGE_HOURS, DONE_MAX_AGE_MINUTES };

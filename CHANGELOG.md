@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-11-26
+
+### Added
+- Sounds are configurable in the VS Code settings ("Simon Says: Session Guard"): a sound or "no sound" for a
+  question (default Funk), an approval (default off) and a finished turn (default off), from the macOS system
+  sounds. Command "Session Guard: Test sounds" plays the chosen sound. The extension writes the choice to
+  `<state>/settings.json`; the hook reads it on every event. `SESSION_GUARD_SOUND=off` still silences everything.
+- Settings page title and gallery banner in the Simon Says look.
+
 ## [0.4.0] - 2026-10-07
 
 ### Added

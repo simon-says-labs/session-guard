@@ -7,9 +7,11 @@ const vscode = require("vscode");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { waitingSessions, markSeen, label, waitTime, stateRoot } = require("./logic");
+const { execFile } = require("node:child_process");
+const { waitingSessions, markSeen, label, waitTime, stateRoot, soundSettings } = require("./logic");
 
-const FOLDER = path.join(stateRoot(process.platform, process.env, os.homedir()), "sessions");
+const ROOT = stateRoot(process.platform, process.env, os.homedir());
+const FOLDER = path.join(ROOT, "sessions");
 const POLL_MS = 2000;
 const t = (message, ...args) => vscode.l10n.t(message, ...args);
 
@@ -74,6 +76,40 @@ async function openSession(sessionId) {
   }
 }
 
+// The hook plays the sounds; it reads the choice from <state>/settings.json, which this writes.
+function writeSettings() {
+  const cfg = vscode.workspace.getConfiguration("sessionGuard");
+  try {
+    fs.mkdirSync(ROOT, { recursive: true });
+    fs.writeFileSync(path.join(ROOT, "settings.json"), JSON.stringify({ sounds: soundSettings((k) => cfg.get(k)) }, null, 1));
+  } catch (error) {
+    console.error("Session Guard: settings.json not written", error);
+  }
+}
+
+function play(name) {
+  if (process.platform !== "darwin" || name === "off") return;
+  execFile("afplay", [`/System/Library/Sounds/${name}.aiff`], () => {});
+}
+
+async function testSounds() {
+  const sounds = soundSettings((k) => vscode.workspace.getConfiguration("sessionGuard").get(k));
+  const slots = [
+    { label: "🔴 " + t("Question"), slot: "question" },
+    { label: "🔴 " + t("Approval"), slot: "approval" },
+    { label: "🟡 " + t("Finished"), slot: "done" },
+  ].map((x) => ({ ...x, description: sounds[x.slot] === "off" ? t("no sound") : sounds[x.slot] }));
+  const pick = await vscode.window.showQuickPick(slots, { placeHolder: t("Which sound do you want to hear?") });
+  if (!pick) return;
+  if (sounds[pick.slot] === "off") {
+    vscode.window.showInformationMessage(t("No sound is set for this. Choose one in the settings."));
+  } else if (process.platform !== "darwin") {
+    vscode.window.showInformationMessage(t("Sound selection works on macOS; this system plays its standard sound."));
+  } else {
+    play(sounds[pick.slot]);
+  }
+}
+
 function safeRefresh() {
   try {
     refresh();
@@ -84,6 +120,11 @@ function safeRefresh() {
 
 function activate(context) {
   context.subscriptions.push(vscode.commands.registerCommand("sessionGuard.open", openSession));
+  context.subscriptions.push(vscode.commands.registerCommand("sessionGuard.testSound", testSounds));
+  writeSettings();
+  context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((e) => {
+    if (e.affectsConfiguration("sessionGuard")) writeSettings();
+  }));
   const timer = setInterval(safeRefresh, POLL_MS);
   context.subscriptions.push({ dispose: () => clearInterval(timer) });
   try {

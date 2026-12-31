@@ -1,5 +1,10 @@
 {
   "displayName": "Session Guard",
   "description": "Mostra nella barra di stato, come voci colorate, le sessioni di Claude Code che ti stanno aspettando.",
-  "command.open": "Session Guard: Apri chat"
+  "command.open": "Session Guard: Apri chat",
+  "command.testSound": "Session Guard: prova i suoni",
+  "config.sound.off": "(nessun suono)",
+  "config.sound.question": "🔴 **Rosso — domanda.** Suono quando Claude ti fa una domanda. Predefinito: Funk.",
+  "config.sound.approval": "🔴 **Rosso — autorizzazione.** Suono quando Claude attende la tua autorizzazione. Predefinito: *(nessun suono)*.",
+  "config.sound.done": "🟡 **Giallo — finito.** Suono quando Claude ha finito una risposta che hai avviato. Predefinito: *(nessun suono)*."
 }

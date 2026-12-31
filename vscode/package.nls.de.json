@@ -1,5 +1,10 @@
 {
   "displayName": "Session Guard",
   "description": "Zeigt Claude-Code-Sitzungen, die auf dich warten, als farbige Einträge in der Statusleiste.",
-  "command.open": "Session Guard: Chat öffnen"
+  "command.open": "Session Guard: Chat öffnen",
+  "command.testSound": "Session Guard: Töne testen",
+  "config.sound.off": "(kein Ton)",
+  "config.sound.question": "🔴 **Rot — Frage.** Ton, wenn Claude dich etwas fragt (Fragedialog oder Bitte um Eingabe). Wähle einen macOS-Systemton oder *(kein Ton)*. Standard: Funk.",
+  "config.sound.approval": "🔴 **Rot — Freigabe.** Ton, wenn Claude auf deine Freigabe für ein Werkzeug wartet. Standard: *(kein Ton)* — eine Freigabe folgt oft Sekunden nach einer Frage.",
+  "config.sound.done": "🟡 **Gelb — fertig.** Ton, wenn Claude eine von dir gestartete Antwort fertig hat und auf dich wartet. Standard: *(kein Ton)*. Geplante Läufe und Antworten mit Hintergrundaufgaben bleiben still."
 }

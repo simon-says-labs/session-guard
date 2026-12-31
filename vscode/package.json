@@ -2,7 +2,7 @@
   "name": "session-guard",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "simon-says-labs",
   "author": "Simon Eckmiller",
   "license": "MIT",
@@ -41,10 +41,143 @@
       {
         "command": "sessionGuard.open",
         "title": "%command.open%"
+      },
+      {
+        "command": "sessionGuard.testSound",
+        "title": "%command.testSound%"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Simon Says: Session Guard",
+      "properties": {
+        "sessionGuard.sound.question": {
+          "type": "string",
+          "enum": [
+            "off",
+            "Basso",
+            "Blow",
+            "Bottle",
+            "Frog",
+            "Funk",
+            "Glass",
+            "Hero",
+            "Morse",
+            "Ping",
+            "Pop",
+            "Purr",
+            "Sosumi",
+            "Submarine",
+            "Tink"
+          ],
+          "enumItemLabels": [
+            "%config.sound.off%",
+            "Basso",
+            "Blow",
+            "Bottle",
+            "Frog",
+            "Funk",
+            "Glass",
+            "Hero",
+            "Morse",
+            "Ping",
+            "Pop",
+            "Purr",
+            "Sosumi",
+            "Submarine",
+            "Tink"
+          ],
+          "default": "Funk",
+          "order": 1,
+          "markdownDescription": "%config.sound.question%"
+        },
+        "sessionGuard.sound.approval": {
+          "type": "string",
+          "enum": [
+            "off",
+            "Basso",
+            "Blow",
+            "Bottle",
+            "Frog",
+            "Funk",
+            "Glass",
+            "Hero",
+            "Morse",
+            "Ping",
+            "Pop",
+            "Purr",
+            "Sosumi",
+            "Submarine",
+            "Tink"
+          ],
+          "enumItemLabels": [
+            "%config.sound.off%",
+            "Basso",
+            "Blow",
+            "Bottle",
+            "Frog",
+            "Funk",
+            "Glass",
+            "Hero",
+            "Morse",
+            "Ping",
+            "Pop",
+            "Purr",
+            "Sosumi",
+            "Submarine",
+            "Tink"
+          ],
+          "default": "off",
+          "order": 2,
+          "markdownDescription": "%config.sound.approval%"
+        },
+        "sessionGuard.sound.done": {
+          "type": "string",
+          "enum": [
+            "off",
+            "Basso",
+            "Blow",
+            "Bottle",
+            "Frog",
+            "Funk",
+            "Glass",
+            "Hero",
+            "Morse",
+            "Ping",
+            "Pop",
+            "Purr",
+            "Sosumi",
+            "Submarine",
+            "Tink"
+          ],
+          "enumItemLabels": [
+            "%config.sound.off%",
+            "Basso",
+            "Blow",
+            "Bottle",
+            "Frog",
+            "Funk",
+            "Glass",
+            "Hero",
+            "Morse",
+            "Ping",
+            "Pop",
+            "Purr",
+            "Sosumi",
+            "Submarine",
+            "Tink"
+          ],
+          "default": "off",
+          "order": 3,
+          "markdownDescription": "%config.sound.done%"
+        }
+      }
+    }
   },
   "scripts": {
     "test": "node --test ../tests/node/*.test.js"
+  },
+  "galleryBanner": {
+    "color": "#1a6e99",
+    "theme": "dark"
   }
 }

@@ -6,5 +6,12 @@
   "{0} min ago": "desde hace {0} min",
   "{0} h {1} min ago": "desde hace {0} h {1} min",
   "Click: switch to this chat and dismiss": "Clic: cambiar a este chat y descartar la entrada",
-  "Open chat": "Abrir chat"
+  "Open chat": "Abrir chat",
+  "Question": "Pregunta",
+  "Approval": "Autorización",
+  "Finished": "Terminado",
+  "no sound": "sin sonido",
+  "Which sound do you want to hear?": "¿Qué sonido quieres oír?",
+  "No sound is set for this. Choose one in the settings.": "No hay sonido configurado. Elige uno en los ajustes.",
+  "Sound selection works on macOS; this system plays its standard sound.": "La selección de sonido funciona en macOS; este sistema reproduce su sonido estándar."
 }

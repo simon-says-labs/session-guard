@@ -32,7 +32,7 @@ for (const lang of LANGUAGES) {
 }
 
 test("every package.nls file has the keys package.json uses", () => {
-  const keys = [...read("package.json").matchAll(/"%([^%]+)%"/g)].map((m) => m[1]).sort();
+  const keys = [...new Set([...read("package.json").matchAll(/"%([^%]+)%"/g)].map((m) => m[1]))].sort();
   for (const file of ["package.nls.json", ...LANGUAGES.map((l) => `package.nls.${l}.json`)]) {
     assert.deepEqual(Object.keys(JSON.parse(read(file))).sort(), keys, file);
   }
