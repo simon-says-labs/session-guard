@@ -13,5 +13,7 @@
   "no sound": "sin sonido",
   "Which sound do you want to hear?": "¿Qué sonido quieres oír?",
   "No sound is set for this. Choose one in the settings.": "No hay sonido configurado. Elige uno en los ajustes.",
-  "Sound selection works on macOS; this system plays its standard sound.": "La selección de sonido funciona en macOS; este sistema reproduce su sonido estándar."
+  "Sound selection works on macOS; this system plays its standard sound.": "La selección de sonido funciona en macOS; este sistema reproduce su sonido estándar.",
+  "error": "error",
+  "Error": "Error"
 }

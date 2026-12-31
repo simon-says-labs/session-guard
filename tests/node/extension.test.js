@@ -115,10 +115,10 @@ test("activate writes the sound choice for the hook; a settings change rewrites 
   config["sound.done"] = "Glass";
   extension.activate(context);
   const read = () => JSON.parse(fs.readFileSync(path.join(state, "settings.json"), "utf8")).sounds;
-  assert.deepEqual(read(), { question: "Funk", approval: "off", done: "Glass" });
+  assert.deepEqual(read(), { question: "Funk", approval: "off", done: "Glass", error: "Sosumi" });
   config["sound.question"] = "off";
   configListeners.forEach((fn) => fn({ affectsConfiguration: (k) => k === "sessionGuard" }));
-  assert.deepEqual(read(), { question: "off", approval: "off", done: "Glass" });
+  assert.deepEqual(read(), { question: "off", approval: "off", done: "Glass", error: "Sosumi" });
   delete config["sound.done"];
   delete config["sound.question"];
 });

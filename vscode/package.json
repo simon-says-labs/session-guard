@@ -2,7 +2,7 @@
   "name": "session-guard",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "publisher": "simon-says-labs",
   "author": "Simon Eckmiller",
   "license": "MIT",
@@ -169,6 +169,46 @@
           "default": "off",
           "order": 3,
           "markdownDescription": "%config.sound.done%"
+        },
+        "sessionGuard.sound.error": {
+          "type": "string",
+          "enum": [
+            "off",
+            "Basso",
+            "Blow",
+            "Bottle",
+            "Frog",
+            "Funk",
+            "Glass",
+            "Hero",
+            "Morse",
+            "Ping",
+            "Pop",
+            "Purr",
+            "Sosumi",
+            "Submarine",
+            "Tink"
+          ],
+          "enumItemLabels": [
+            "%config.sound.off%",
+            "Basso",
+            "Blow",
+            "Bottle",
+            "Frog",
+            "Funk",
+            "Glass",
+            "Hero",
+            "Morse",
+            "Ping",
+            "Pop",
+            "Purr",
+            "Sosumi",
+            "Submarine",
+            "Tink"
+          ],
+          "default": "Sosumi",
+          "order": 4,
+          "markdownDescription": "%config.sound.error%"
         }
       }
     }

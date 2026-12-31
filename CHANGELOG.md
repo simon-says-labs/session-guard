@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-11-26
+
+### Added
+- Error case: when a turn stops on an API error (Claude Code hook `StopFailure`, e.g. "Connection lost mid-response",
+  "Can't reach the API server … ENOTFOUND"), the session gets an entry with an alarm light 🚨, listed first, with the
+  error text in the tooltip. Own sound setting `sessionGuard.sound.error` (default Sosumi, or off); "Test sounds" offers it.
+
 ## [0.5.0] - 2026-11-26
 
 ### Added

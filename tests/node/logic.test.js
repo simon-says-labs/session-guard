@@ -164,7 +164,22 @@ test("state folder: %LOCALAPPDATA% on Windows, ~/.local/state elsewhere", () => 
 test("soundSettings: the three slots with defaults, unknown names fall back", () => {
   const { soundSettings, SOUND_NAMES } = require("../../vscode/logic");
   assert.ok(SOUND_NAMES.includes("Glass") && SOUND_NAMES.includes("Funk"));
-  assert.deepEqual(soundSettings(() => undefined), { question: "Funk", approval: "off", done: "off" });
-  const cfg = { "sound.question": "off", "sound.approval": "Ping", "sound.done": "Nope" };
-  assert.deepEqual(soundSettings((k) => cfg[k]), { question: "off", approval: "Ping", done: "off" });
+  assert.deepEqual(soundSettings(() => undefined), { question: "Funk", approval: "off", done: "off", error: "Sosumi" });
+  const cfg = { "sound.question": "off", "sound.approval": "Ping", "sound.done": "Nope", "sound.error": "Basso" };
+  assert.deepEqual(soundSettings((k) => cfg[k]), { question: "off", approval: "Ping", done: "off", error: "Basso" });
+});
+
+test("error: alarm light first, red, with the word 'error'", () => {
+  const l = label({ reason: "error", title: "Short" });
+  assert.equal(l.text, "🚨 Short · error");
+  assert.equal(l.color, "statusBarItem.errorBackground");
+});
+
+test("an error entry is listed before questions and finished turns", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sg-error-"));
+  const now = Date.now();
+  for (const [id, reason] of [["d", "done"], ["q", "question"], ["e", "error"]]) {
+    fs.writeFileSync(path.join(dir, id + ".json"), JSON.stringify({ session_id: id, reason, title: id, text: "", time: now / 1000 - 60 }));
+  }
+  assert.deepEqual(waitingSessions(dir, now).map((s) => s.reason), ["error", "question", "done"]);
 });

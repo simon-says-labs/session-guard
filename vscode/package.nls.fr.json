@@ -6,5 +6,6 @@
   "config.sound.off": "(aucun son)",
   "config.sound.question": "🔴 **Rouge — question.** Son quand Claude vous pose une question. Par défaut : Funk.",
   "config.sound.approval": "🔴 **Rouge — autorisation.** Son quand Claude attend votre autorisation. Par défaut : *(aucun son)*.",
-  "config.sound.done": "🟡 **Jaune — terminé.** Son quand Claude a terminé une réponse que vous avez lancée. Par défaut : *(aucun son)*."
+  "config.sound.done": "🟡 **Jaune — terminé.** Son quand Claude a terminé une réponse que vous avez lancée. Par défaut : *(aucun son)*.",
+  "config.sound.error": "🚨 **Alarme — erreur.** Son quand une réponse **s'arrête sur une erreur d'API** (connexion perdue, serveur injoignable …). Par défaut : Sosumi."
 }

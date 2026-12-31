@@ -4,6 +4,7 @@
 Registered by hooks/hooks.json for these events:
 
     Stop                         -> the turn ended; the session waits for input ("done")
+    StopFailure                  -> the turn ended on an API error (connection lost, ENOTFOUND …) ("error")
     PreToolUse AskUserQuestion   -> Claude asks you a question ("question")
     Notification                 -> permission_prompt ("approval"), elicitation_* and
                                     agent_needs_input ("question")
@@ -12,8 +13,8 @@ For every session it writes <state>/sessions/<session_id>.json, which the VS Cod
 extension in vscode/ turns into a status bar entry. The extension decides from the
 session transcript whether the session is still waiting.
 
-Sounds: by default only a question plays a sound (Funk on macOS); approvals and finished turns
-show up silently. The VS Code extension lets you pick a sound (or "off") for each of the three
+Sounds: by default a question plays Funk and an error (StopFailure) plays Sosumi on macOS; approvals and
+finished turns show up silently. The VS Code extension lets you pick a sound (or "off") for each of the three
 and writes the choice to <state>/settings.json, which this hook reads on every event. A finished turn is not reported at all when it
 was started by a schedule (turnOrigin "scheduled") or when background tasks of the
 session are still running.
@@ -39,6 +40,7 @@ import time
 # event type -> (reason shown in the status bar, sound slot in settings.json)
 EVENTS = {
     "Stop": ("done", "done"),
+    "StopFailure": ("error", "error"),
     "AskUserQuestion": ("question", "question"),
     "permission_prompt": ("approval", "approval"),
     "elicitation_dialog": ("question", "question"),
@@ -64,7 +66,7 @@ SOUNDS = {
 # macOS system sounds the extension offers (/System/Library/Sounds/<name>.aiff)
 SOUND_NAMES = ["Basso", "Blow", "Bottle", "Frog", "Funk", "Glass", "Hero", "Morse", "Ping", "Pop", "Purr",
                "Sosumi", "Submarine", "Tink"]
-DEFAULT_SOUNDS = {"question": "Funk", "approval": "off", "done": "off"}
+DEFAULT_SOUNDS = {"question": "Funk", "approval": "off", "done": "off", "error": "Sosumi"}
 
 
 def sound_settings(data):
@@ -267,6 +269,10 @@ def main():
     name = event.get("hook_event_name", "")
     if name == "Stop":
         kind, text = "Stop", first_line(event.get("last_assistant_message"))
+    elif name == "StopFailure":
+        # The turn ended on an API error (connection lost, ENOTFOUND, overloaded …): Claude stopped, you must act.
+        kind = "StopFailure"
+        text = first_line(event.get("error_details")) or str(event.get("error") or "error")
     elif name == "PreToolUse":
         kind = event.get("tool_name", "")
         questions = (event.get("tool_input") or {}).get("questions") or [{}]

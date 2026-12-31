@@ -6,5 +6,6 @@
   "config.sound.off": "(no sound)",
   "config.sound.question": "🔴 **Red — question.** Sound when Claude asks you something (a question dialog or a request for input). Pick a macOS system sound or *(no sound)*. Default: Funk.",
   "config.sound.approval": "🔴 **Red — approval.** Sound when Claude waits for your permission to run a tool. Default: *(no sound)* — approvals often follow a question within seconds.",
-  "config.sound.done": "🟡 **Yellow — finished.** Sound when Claude has finished a turn you started and waits for you. Default: *(no sound)*. Scheduled runs and turns with background tasks stay silent."
+  "config.sound.done": "🟡 **Yellow — finished.** Sound when Claude has finished a turn you started and waits for you. Default: *(no sound)*. Scheduled runs and turns with background tasks stay silent.",
+  "config.sound.error": "🚨 **Alarm — error.** Sound when a turn **stops on an API error** (e.g. *Connection lost mid-response*, *Can't reach the API server … ENOTFOUND*, overloaded). The entry shows an alarm light 🚨 and stays until you continue the chat. Default: Sosumi."
 }

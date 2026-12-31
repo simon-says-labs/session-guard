@@ -98,6 +98,7 @@ async function testSounds() {
     { label: "🔴 " + t("Question"), slot: "question" },
     { label: "🔴 " + t("Approval"), slot: "approval" },
     { label: "🟡 " + t("Finished"), slot: "done" },
+    { label: "🚨 " + t("Error"), slot: "error" },
   ].map((x) => ({ ...x, description: sounds[x.slot] === "off" ? t("no sound") : sounds[x.slot] }));
   const pick = await vscode.window.showQuickPick(slots, { placeHolder: t("Which sound do you want to hear?") });
   if (!pick) return;

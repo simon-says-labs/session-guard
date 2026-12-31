@@ -17,6 +17,7 @@ const GRACE_MS = 1500; // entries up to 1.5 s after the event still belong to it
 const TITLE_MAX = 26;
 
 const REASONS = {
+  error: { icon: "🚨", word: "error", color: "statusBarItem.errorBackground", rank: -1 },
   approval: { icon: "$(alert)", word: "needs approval", color: "statusBarItem.errorBackground", rank: 0 },
   question: { icon: "$(question)", word: "asks you", color: "statusBarItem.errorBackground", rank: 0 },
   done: { icon: "$(check)", word: "done", color: "statusBarItem.warningBackground", rank: 1 },
@@ -131,7 +132,7 @@ function stateRoot(platform, env, home) {
 // Sounds the hook can play (macOS system sounds, /System/Library/Sounds/<name>.aiff); "off" = silent.
 const SOUND_NAMES = ["Basso", "Blow", "Bottle", "Frog", "Funk", "Glass", "Hero", "Morse", "Ping", "Pop", "Purr", "Sosumi",
   "Submarine", "Tink"];
-const DEFAULT_SOUNDS = { question: "Funk", approval: "off", done: "off" };
+const DEFAULT_SOUNDS = { question: "Funk", approval: "off", done: "off", error: "Sosumi" };
 
 /** The sound per slot from the extension settings (get = key => value), as the hook reads it from settings.json. */
 function soundSettings(get) {

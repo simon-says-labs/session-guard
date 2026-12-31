@@ -6,5 +6,6 @@
   "config.sound.off": "(kein Ton)",
   "config.sound.question": "🔴 **Rot — Frage.** Ton, wenn Claude dich etwas fragt (Fragedialog oder Bitte um Eingabe). Wähle einen macOS-Systemton oder *(kein Ton)*. Standard: Funk.",
   "config.sound.approval": "🔴 **Rot — Freigabe.** Ton, wenn Claude auf deine Freigabe für ein Werkzeug wartet. Standard: *(kein Ton)* — eine Freigabe folgt oft Sekunden nach einer Frage.",
-  "config.sound.done": "🟡 **Gelb — fertig.** Ton, wenn Claude eine von dir gestartete Antwort fertig hat und auf dich wartet. Standard: *(kein Ton)*. Geplante Läufe und Antworten mit Hintergrundaufgaben bleiben still."
+  "config.sound.done": "🟡 **Gelb — fertig.** Ton, wenn Claude eine von dir gestartete Antwort fertig hat und auf dich wartet. Standard: *(kein Ton)*. Geplante Läufe und Antworten mit Hintergrundaufgaben bleiben still.",
+  "config.sound.error": "🚨 **Alarm — Fehler.** Ton, wenn ein Lauf **wegen eines API-Fehlers abbricht** (z. B. *Connection lost mid-response*, *Can't reach the API server … ENOTFOUND*, überlastet). Der Eintrag zeigt ein Alarmlicht 🚨 und bleibt, bis du im Chat weitermachst. Standard: Sosumi."
 }

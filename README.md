@@ -35,6 +35,7 @@ Frage gestellt wird.
 - **Ein Eintrag je wartender Sitzung**, beschriftet mit dem Sitzungstitel aus der Sitzungsliste von Claude Code.
   - 🟥 **rot:** Claude braucht deine Freigabe oder stellt dir eine Frage
   - 🟨 **gelb:** Claude hat eine Antwort fertig, die du angestoßen hast
+  - 🚨 **Alarmlicht (rot, ganz vorn):** ein Lauf ist wegen eines API-Fehlers abgebrochen (Verbindung weg, Server nicht erreichbar)
 - **Klick zum Wechseln:** lädt die Sitzung in die Claude-Code-Seitenleiste und entfernt den Eintrag. Kein zweiter
   Chat-Tab.
 - **Beim Darüberfahren** siehst du, wie lange die Sitzung schon wartet, und die Frage oder die letzte Zeile.
@@ -109,6 +110,7 @@ Einstellungen → „Simon Says: Session Guard“ (oder Befehl **Session Guard: 
 | `sessionGuard.sound.question` | 🔴 Claude stellt dir eine Frage (Fragedialog, Eingabe) | Funk |
 | `sessionGuard.sound.approval` | 🔴 Claude wartet auf deine Freigabe für ein Werkzeug | kein Ton |
 | `sessionGuard.sound.done` | 🟡 Claude hat eine von dir gestartete Antwort fertig | kein Ton |
+| `sessionGuard.sound.error` | 🚨 Ein Lauf bricht wegen eines API-Fehlers ab (z. B. „Connection lost mid-response“, „Can't reach the API server … ENOTFOUND“) — Eintrag mit Alarmlicht, ganz vorn | Sosumi |
 
 Zur Wahl stehen die macOS-Systemtöne (Basso, Blow, Bottle, Frog, Funk, Glass, Hero, Morse, Ping, Pop, Purr, Sosumi,
 Submarine, Tink) oder „kein Ton“. Die Erweiterung schreibt die Wahl nach `~/.local/state/session-guard/settings.json`,
@@ -193,6 +195,7 @@ question.
   session list.
   - 🟥 **red**: Claude needs your approval or asks you a question
   - 🟨 **yellow**: Claude finished a turn you started
+  - 🚨 **alarm light (red, first)**: a turn stopped on an API error (connection lost, server unreachable)
 - **Click to switch**: loads that session into the Claude Code side bar and dismisses the
   entry. No second chat tab.
 - **Hover** shows how long the session has been waiting and the question or last line.
@@ -268,6 +271,7 @@ Settings → "Simon Says: Session Guard" (or the command **Session Guard: Test s
 | `sessionGuard.sound.question` | 🔴 Claude asks you a question (question dialog, input request) | Funk |
 | `sessionGuard.sound.approval` | 🔴 Claude waits for your permission to run a tool | no sound |
 | `sessionGuard.sound.done` | 🟡 Claude finished a turn you started | no sound |
+| `sessionGuard.sound.error` | 🚨 A turn stops on an API error (e.g. "Connection lost mid-response", "Can't reach the API server … ENOTFOUND") — entry with an alarm light, first in line | Sosumi |
 
 You can pick any macOS system sound (Basso, Blow, Bottle, Frog, Funk, Glass, Hero, Morse, Ping, Pop, Purr, Sosumi,
 Submarine, Tink) or "no sound". The extension writes your choice to `~/.local/state/session-guard/settings.json` and the

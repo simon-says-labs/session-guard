@@ -83,6 +83,17 @@ class HookTest(unittest.TestCase):
         s = self.status("s4")
         self.assertEqual((s["reason"], s["text"]), ("question", "Option A or B?"))
 
+    def test_stop_failure_is_an_error_with_the_details(self):
+        self.run_hook({"hook_event_name": "StopFailure", "session_id": "e1", "error": "unknown",
+                       "error_details": "API Error: Can't reach the API server — check your internet or DNS (ENOTFOUND)"})
+        s = self.status("e1")
+        self.assertEqual(s["reason"], "error")
+        self.assertIn("ENOTFOUND", s["text"])
+
+    def test_stop_failure_without_details_names_the_error_kind(self):
+        self.run_hook({"hook_event_name": "StopFailure", "session_id": "e2", "error": "server_error"})
+        self.assertEqual((self.status("e2")["reason"], self.status("e2")["text"]), ("error", "server_error"))
+
     def test_permission_prompt_is_an_approval(self):
         self.run_hook({"hook_event_name": "Notification", "notification_type": "permission_prompt",
                        "session_id": "s5", "message": "Claude needs your permission to use Bash"})
@@ -189,6 +200,16 @@ class HookTest(unittest.TestCase):
         self.run_hook({"hook_event_name": "Stop", "session_id": "s", "transcript_path": t})
         self.assertEqual(self.sounded(), [])
 
+    def test_error_has_its_own_alarm_sound_on_by_default(self):
+        self.run_hook({"hook_event_name": "StopFailure", "session_id": "e3", "error": "unknown",
+                       "error_details": "API Error: Connection lost mid-response."})
+        self.assertEqual(self.sounded(), ["StopFailure"])
+
+    def test_error_sound_can_be_switched_off(self):
+        self.write_settings({"error": "off"})
+        self.run_hook({"hook_event_name": "StopFailure", "session_id": "e4", "error": "unknown"})
+        self.assertEqual(self.sounded(), [])
+
     def test_broken_settings_file_keeps_the_defaults(self):
         with open(os.path.join(self.state, "settings.json"), "w", encoding="utf-8") as f:
             f.write("{broken")
@@ -225,9 +246,9 @@ class StateDirTest(unittest.TestCase):
 
     def test_sound_settings_and_command(self):
         hook = self.load()
-        self.assertEqual(hook.sound_settings(None), {"question": "Funk", "approval": "off", "done": "off"})
+        self.assertEqual(hook.sound_settings(None), {"question": "Funk", "approval": "off", "done": "off", "error": "Sosumi"})
         self.assertEqual(hook.sound_settings({"sounds": {"done": "Glass", "question": "Nope", "approval": "off"}}),
-                         {"question": "Funk", "approval": "off", "done": "Glass"})
+                         {"question": "Funk", "approval": "off", "done": "Glass", "error": "Sosumi"})
         self.assertEqual(hook.sound_command("Glass", "darwin"), ["afplay", "/System/Library/Sounds/Glass.aiff"])
         self.assertEqual(hook.sound_command("Glass", "linux")[0], "paplay")
         self.assertIsNone(hook.sound_command("off", "darwin"))
